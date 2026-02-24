@@ -1,7 +1,12 @@
 "use client";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { TaskFormProps, VALIDATION, FormState } from "../types/task";
+import {
+  TaskFormProps,
+  VALIDATION,
+  FormState,
+  EMPTY_FORM,
+} from "../types/task";
 
 /** 入力フィールドの共通スタイル */
 const inputClassName =
@@ -28,9 +33,9 @@ function TaskFormComponent({
     mode: "onChange",
   });
 
-  // 編集モード時にフォームに既存データをセット
+  // 編集時・新規時の初期値を型安全に統一
   useEffect(() => {
-    if (form) reset(form);
+    reset(form || EMPTY_FORM);
   }, [form, reset]);
 
   // 文字数カウント

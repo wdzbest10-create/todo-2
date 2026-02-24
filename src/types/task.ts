@@ -63,7 +63,7 @@ export type TaskListProps = {
 
 /** TaskForm 用 Props */
 export type TaskFormProps = {
-  form: FormState;
+  form?: FormState;
   isEditing: boolean;
   onSave: (data: FormState) => void;
   onCancel: () => void;

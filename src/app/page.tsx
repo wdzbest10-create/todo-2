@@ -4,7 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTasks } from "../hooks/useTasks";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
-import { FilterType, SortType, PRIORITY_ORDER, FormState } from "../types/task";
+import {
+  FilterType,
+  SortType,
+  PRIORITY_ORDER,
+  FormState,
+  EMPTY_FORM,
+} from "../types/task";
 import { taskToFormState } from "../utils/task";
 
 /** フィルターボタンの設定 */
@@ -258,7 +264,7 @@ export default function Page() {
         </div>
       ) : (
         <TaskForm
-          form={editingTask}
+          form={editingTask || EMPTY_FORM}
           isEditing={isEditing}
           onSave={handleSave}
           onCancel={closeForm}
