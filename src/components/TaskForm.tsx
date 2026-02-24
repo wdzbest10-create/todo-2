@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { TaskFormProps, VALIDATION, FormData } from "../types/task";
+import { TaskFormProps, VALIDATION, FormState } from "../types/task";
 
 /** 入力フィールドの共通スタイル */
 const inputClassName =
@@ -23,7 +23,7 @@ function TaskFormComponent({
     reset,
     control,
     formState: { errors, isValid },
-  } = useForm<FormData>({
+  } = useForm<FormState>({
     defaultValues: { title: "", dueDate: "", memo: "", priority: "middle" },
     mode: "onChange",
   });
@@ -38,7 +38,7 @@ function TaskFormComponent({
   const memoValue = useWatch({ control, name: "memo" }) || "";
 
   // 保存処理
-  const onSubmit = (data: FormData) => {
+  const onSubmit = (data: FormState) => {
     onSave(data);
 
     // 新規追加時のみリセット

@@ -29,14 +29,6 @@ export type FormState = {
   priority: Priority;
 };
 
-/** フォームデータの状態 */
-export type FormData = {
-  title: string;
-  dueDate: string;
-  memo: string;
-  priority: Priority;
-};
-
 /** 空フォームの初期値 */
 export const EMPTY_FORM: FormState = {
   title: "",
@@ -73,11 +65,7 @@ export type TaskListProps = {
 export type TaskFormProps = {
   form: FormState;
   isEditing: boolean;
-  onChangeTitle: (value: string) => void;
-  onChangeDueDate: (value: string) => void;
-  onChangeMemo: (value: string) => void;
-  onChangePriority: (value: Priority) => void;
-  onSave: (data: FormData) => void;
+  onSave: (data: FormState) => void;
   onCancel: () => void;
 };
 
