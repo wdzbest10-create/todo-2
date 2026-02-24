@@ -242,7 +242,7 @@ export default function Page() {
 
           {/* 追加ボタン */}
           <button
-            className="mt-4 w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600"
+            className="mt-4 w-full bg-red-500 text-white py-2 rounded-lg hover:bg-blue-600"
             onClick={openFormForNew}
           >
             タスクを追加
