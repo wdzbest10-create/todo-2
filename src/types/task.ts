@@ -63,13 +63,9 @@ export type TaskListProps = {
 
 /** TaskForm 用 Props */
 export type TaskFormProps = {
-  form: FormState;
+  form?: FormState;
   isEditing: boolean;
-  onChangeTitle: (value: string) => void;
-  onChangeDueDate: (value: string) => void;
-  onChangeMemo: (value: string) => void;
-  onChangePriority: (value: Priority) => void;
-  onSave: () => void;
+  onSave: (data: FormState) => void;
   onCancel: () => void;
 };
 

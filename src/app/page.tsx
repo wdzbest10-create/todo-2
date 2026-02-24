@@ -2,10 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTasks } from "../hooks/useTasks";
-import { useTaskForm } from "../hooks/useTaskForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
-import { FilterType, SortType, PRIORITY_ORDER } from "../types/task";
+import {
+  FilterType,
+  SortType,
+  PRIORITY_ORDER,
+  FormState,
+  EMPTY_FORM,
+} from "../types/task";
+import { taskToFormState } from "../utils/task";
 
 /** フィルターボタンの設定 */
 const FILTER_BUTTONS: { value: FilterType; label: string }[] = [
@@ -66,22 +72,36 @@ export default function Page() {
     getTaskById,
   } = useTasks();
 
-  // フォーム状態
-  const {
-    form,
-    isFormOpen,
-    editingId,
-    isEditing,
-    openFormForNew,
-    openFormForEdit,
-    closeForm,
-    changeTitle,
-    changeDueDate,
-    changeMemo,
-    changePriority,
-    validate,
-    getFormData,
-  } = useTaskForm();
+  // =============================
+  // フォーム表示状態だけ管理
+  // =============================
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<FormState | undefined>();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const isEditing = editingId !== null;
+
+  const openFormForNew = () => {
+    setEditingTask(undefined);
+    setEditingId(null);
+    setIsFormOpen(true);
+  };
+
+  const openFormForEdit = useCallback(
+    (id: string) => {
+      const task = getTaskById(id);
+      if (!task) return;
+      setEditingTask(taskToFormState(task));
+      setEditingId(id);
+      setIsFormOpen(true);
+    },
+    [getTaskById],
+  );
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setEditingTask(undefined);
+    setEditingId(null);
+  };
 
   // UI状態
   const [openedMemoId, setOpenedMemoId] = useState<string | null>(null);
@@ -135,33 +155,27 @@ export default function Page() {
 
   const handleEdit = useCallback(
     (id: string) => {
-      const task = getTaskById(id);
-      if (!task) return;
-      openFormForEdit(task);
+      openFormForEdit(id);
       setOpenedMemoId(null);
     },
-    [getTaskById, openFormForEdit],
+    [openFormForEdit],
   );
 
   const handleToggleDetail = useCallback((id: string) => {
     setOpenedMemoId((prev) => (prev === id ? null : id));
   }, []);
 
-  const handleSave = useCallback(() => {
-    const result = validate();
-    if (!result.isValid) {
-      alert(result.errorMessage);
-      return;
-    }
-
-    const formData = getFormData();
-    if (editingId) {
-      updateTask(editingId, formData);
-    } else {
-      addTask(formData);
-    }
-    closeForm();
-  }, [validate, getFormData, editingId, updateTask, addTask, closeForm]);
+  const handleSave = useCallback(
+    (formState: FormState) => {
+      if (editingId) {
+        updateTask(editingId, formState);
+      } else {
+        addTask(formState);
+      }
+      closeForm();
+    },
+    [editingId, updateTask, addTask],
+  );
 
   // Hydration対策
   if (!mounted) return null;
@@ -250,12 +264,8 @@ export default function Page() {
         </div>
       ) : (
         <TaskForm
-          form={form}
+          form={editingTask || EMPTY_FORM}
           isEditing={isEditing}
-          onChangeTitle={changeTitle}
-          onChangeDueDate={changeDueDate}
-          onChangeMemo={changeMemo}
-          onChangePriority={changePriority}
           onSave={handleSave}
           onCancel={closeForm}
         />
